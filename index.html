@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherScope — Live Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">&#9729; <span>Weather</span>Scope</div>
+    <div class="nav-right">
+      <div class="nav-time" id="nav-clock"></div>
+      <div class="nav-unit-toggle">
+        <button class="active" onclick="setUnit('C', this)">°C</button>
+        <button onclick="setUnit('F', this)">°F</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="search-input" placeholder="Search any city…" onkeydown="if(event.key==='Enter') searchCity()"/>
+    </div>
+    <button class="search-btn" onclick="searchCity()">Search</button>
+    <div class="quick-cities">
+      <button class="quick-city active" onclick="loadCity('Faizabad', this)">Faizabad</button>
+      <button class="quick-city" onclick="loadCity('New Delhi', this)">Delhi</button>
+      <button class="quick-city" onclick="loadCity('Mumbai', this)">Mumbai</button>
+      <button class="quick-city" onclick="loadCity('London', this)">London</button>
+      <button class="quick-city" onclick="loadCity('New York', this)">New York</button>
+      <button class="quick-city" onclick="loadCity('Tokyo', this)">Tokyo</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO GRID -->
+    <div class="hero-grid">
+
+      <!-- CURRENT WEATHER -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Current Conditions</span>
+          <span class="card-badge badge-live" id="live-badge">● Loading…</span>
+        </div>
+        <div class="current-body">
+          <div class="current-top">
+            <div>
+              <div class="city-name" id="city-name">—</div>
+              <div class="city-region" id="city-region">—</div>
+            </div>
+            <div class="current-date" id="cur-date"></div>
+          </div>
+          <div class="temp-block">
+            <div class="weather-icon-lg" id="main-icon">⏳</div>
+            <div>
+              <div><span class="temp-num" id="main-temp">--</span><span class="temp-sup" id="temp-unit">°C</span></div>
+              <div class="cond-text" id="main-cond">Fetching data…</div>
+              <div class="feels" id="feels-like"></div>
+            </div>
+          </div>
+          <hr class="divider"/>
+          <div class="stats-row">
+            <div class="stat-item">
+              <div class="stat-icon">💧</div>
+              <div class="stat-val" id="s-hum">--</div>
+              <div class="stat-lbl">Humidity</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon">💨</div>
+              <div class="stat-val" id="s-wind">--</div>
+              <div class="stat-lbl">Wind</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon">👁️</div>
+              <div class="stat-val" id="s-vis">--</div>
+              <div class="stat-lbl">Visibility</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon">🌡️</div>
+              <div class="stat-val" id="s-pres">--</div>
+              <div class="stat-lbl">Pressure</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUN & SKY -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Sun &amp; Sky</span>
+          <span class="card-badge badge-today">Today</span>
+        </div>
+        <div class="sunmoon-body">
+          <div class="sun-row">
+            <div class="sun-item">
+              <div class="sun-emoji">🌅</div>
+              <div class="sun-label">Sunrise</div>
+              <div class="sun-time" id="sunrise">--</div>
+            </div>
+            <div style="color:var(--gold);font-size:1.5rem;">☀</div>
+            <div class="sun-item">
+              <div class="sun-emoji">🌇</div>
+              <div class="sun-label">Sunset</div>
+              <div class="sun-time" id="sunset">--</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Dawn</span>
+              <span id="daylight-label">-- daylight</span>
+              <span>Dusk</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="sun-progress" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="extra-stats">
+            <div class="ex-stat">
+              <div class="ex-label">Dew Point</div>
+              <div class="ex-val" id="dew-point">--</div>
+            </div>
+            <div class="ex-stat">
+              <div class="ex-label">Cloud Cover</div>
+              <div class="ex-val" id="cloud-cover">--</div>
+            </div>
+            <div class="ex-stat">
+              <div class="ex-label">Humidity</div>
+              <div class="ex-val" id="humidity-extra">--</div>
+            </div>
+            <div class="ex-stat">
+              <div class="ex-label">Precipitation</div>
+              <div class="ex-val" id="precip">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOURLY -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="card-header">
+        <span class="card-title">Hourly Forecast</span>
+        <span style="font-size:0.75rem;color:var(--slate-light);">Next 8 Hours</span>
+      </div>
+      <div class="hourly-body">
+        <div class="hourly-scroll" id="hourly-row">
+          <div style="color:var(--slate-light);font-size:0.85rem;padding:1rem;">Loading hourly forecast…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 DAY -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <span class="card-title">5-Day Forecast</span>
+        <span style="font-size:0.75rem;color:var(--slate-light);">Extended Outlook</span>
+      </div>
+      <div class="weekly-body" id="weekly-body">
+        <div style="padding:1rem 1.5rem;color:var(--slate-light);font-size:0.85rem;">Loading forecast…</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="bottom-grid">
+
+      <!-- AIR QUALITY (UV used as proxy) -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Atmosphere</span></div>
+        <div class="aqi-body">
+          <div class="aqi-score">
+            <div class="aqi-num" id="aqi-num">--</div>
+            <div class="aqi-label" id="aqi-label">hPa</div>
+          </div>
+          <div style="font-size:0.75rem;color:var(--slate-light);margin-bottom:14px;">Atmospheric Pressure</div>
+          <div class="aqi-grid">
+            <div class="aqi-item"><div class="aqi-item-label">Humidity</div><div class="aqi-item-val" id="atm-hum">--</div></div>
+            <div class="aqi-item"><div class="aqi-item-label">Dew Point</div><div class="aqi-item-val" id="atm-dew">--</div></div>
+            <div class="aqi-item"><div class="aqi-item-label">Cloud Cover</div><div class="aqi-item-val" id="atm-cloud">--</div></div>
+            <div class="aqi-item"><div class="aqi-item-label">Visibility</div><div class="aqi-item-val" id="atm-vis">--</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UV INDEX -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">UV Index</span></div>
+        <div class="uv-body">
+          <div class="uv-meter">
+            <div class="uv-scale">
+              <div class="uv-seg" style="background:#4ade80"></div>
+              <div class="uv-seg" style="background:#a3e635"></div>
+              <div class="uv-seg" style="background:#facc15"></div>
+              <div class="uv-seg" style="background:#fb923c"></div>
+              <div class="uv-seg" style="background:#f97316"></div>
+              <div class="uv-seg" style="background:#ef4444"></div>
+              <div class="uv-seg" style="background:#b91c1c"></div>
+              <div class="uv-seg" style="background:#7c3aed"></div>
+            </div>
+            <div class="uv-arrow-wrap">
+              <div class="uv-arrow" id="uv-arrow" style="left:0%">▲ <span id="uv-num">--</span></div>
+            </div>
+          </div>
+          <div class="uv-levels">
+            <div class="uv-lv" style="background:#e6f4ea;">
+              <div class="uv-lv-label" style="color:#166534;">Low 0–2</div>
+              <div style="font-size:0.68rem;color:#166534;">No protection</div>
+            </div>
+            <div class="uv-lv" style="background:#fff8e1;">
+              <div class="uv-lv-label" style="color:#856404;">Mod 3–5</div>
+              <div style="font-size:0.68rem;color:#856404;">SPF 30+</div>
+            </div>
+            <div class="uv-lv" style="background:#fce8e8;">
+              <div class="uv-lv-label" style="color:#991b1b;">High 6+</div>
+              <div style="font-size:0.68rem;color:#991b1b;">Full cover</div>
+            </div>
+          </div>
+          <div class="uv-rec" id="uv-rec">Loading UV data…</div>
+        </div>
+      </div>
+
+      <!-- WIND -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Wind Analysis</span></div>
+        <div class="wind-body">
+          <div class="compass">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="56" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+              <text x="60" y="14" text-anchor="middle" font-size="10" fill="#1a2744" font-family="Playfair Display,serif" font-weight="600">N</text>
+              <text x="108" y="64" text-anchor="middle" font-size="10" fill="#718096" font-family="sans-serif">E</text>
+              <text x="60" y="114" text-anchor="middle" font-size="10" fill="#718096" font-family="sans-serif">S</text>
+              <text x="12" y="64" text-anchor="middle" font-size="10" fill="#718096" font-family="sans-serif">W</text>
+              <line x1="60" y1="60" x2="60" y2="20" stroke="#c9a84c" stroke-width="3" stroke-linecap="round" id="wind-needle" transform-origin="60 60"/>
+              <circle cx="60" cy="60" r="5" fill="#1a2744"/>
+              <circle cx="60" cy="60" r="2.5" fill="#c9a84c"/>
+            </svg>
+          </div>
+          <div class="wind-stats">
+            <div class="wstat"><div class="wstat-val" id="w-speed">--</div><div class="wstat-lbl">km/h Speed</div></div>
+            <div class="wstat"><div class="wstat-val" id="w-dir">--</div><div class="wstat-lbl">Direction</div></div>
+            <div class="wstat"><div class="wstat-val" id="w-gust">--</div><div class="wstat-lbl">km/h Gust</div></div>
+            <div class="wstat"><div class="wstat-val" id="w-bft">--</div><div class="wstat-lbl">Beaufort</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    WeatherScope &mdash; Live Weather Dashboard &nbsp;|&nbsp; Powered by
+    <a href="https://openweathermap.org" target="_blank">OpenWeatherMap API</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
